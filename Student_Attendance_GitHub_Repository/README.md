@@ -5,8 +5,6 @@ A role-based web application for managing student attendance, developed using **
 ## Student details
 
 - **Name:** Dipanshu Sharma
-- **CRN:** 2415339
-- **URN:** 2514246
 - **Department:** Computer Science and Engineering
 - **Institution:** Guru Nanak Dev Engineering College, Ludhiana
 
