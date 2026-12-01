@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ course.code }} attendance{% endblock %}
+{% block content %}
+<section class="banner">
+  <div class="banner-text">
+    <p class="date">{{ course.code }} · {{ course.name }}</p>
+    <h1>{{ student.name }}</h1>
+    <p class="lead">{% if student.roll_no %}Roll no {{ student.roll_no }} · {% endif %}{{ course.teacher_name or 'No teacher assigned' }}</p>
+    <div class="chips-row">
+      <span class="chip s-P">{{ summary.p }} present</span><span class="chip s-L">{{ summary.l }} late</span><span class="chip s-A">{{ summary.a }} absent</span>
+    </div>
+  </div>
+  <div class="banner-ring">{{ m.ring(summary.pct, 112, summary.low) }}<span>Attendance</span></div>
+</section>
+{% if summary.low %}<p class="flash error">Below {{ THRESHOLD }}%. Attending the next {{ summary.need }} classes brings this back to {{ THRESHOLD }}%.</p>{% endif %}
+{% if records %}
+<section class="pcard">
+  <h3>Class by class</h3>
+  <div class="strip">
+    {% for r in records|reverse %}<i class="{{ r.status }}" title="{{ r.date }}: {{ STATUSES[r.status] }}"></i>{% endfor %}
+  </div>
+  <p class="muted legend"><span class="chip s-P">Present</span> <span class="chip s-L">Late</span> <span class="chip s-A">Absent</span> Oldest on the left.</p>
+</section>
+<table class="grid narrow-table">
+  <thead><tr><th>Date</th><th>Status</th></tr></thead>
+  <tbody>{% for r in records %}<tr><td>{{ r.date }}</td><td><span class="chip s-{{ r.status }}">{{ STATUSES[r.status] }}</span></td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="empty">No attendance has been recorded for this course yet.</p>{% endif %}
+<p><a href="{{ url_for('dashboard') if g.user.role == 'student' else url_for('report', cid=course.id) }}">Back</a></p>
+{% endblock %}

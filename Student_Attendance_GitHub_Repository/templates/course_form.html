@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} course{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ 'Edit' if editing else 'Add' }} course</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Course code <input name="code" value="{{ course.get('code') or '' }}" required></label>
+    <label>Course name <input name="name" value="{{ course.get('name') or '' }}" required></label>
+    <label>Teacher
+      <select name="teacher_id">
+        <option value="">Unassigned</option>
+        {% for t in teachers %}<option value="{{ t.id }}" {{ 'selected' if course.get('teacher_id')|string == t.id|string }}>{{ t.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="row"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Create course' }}</button>
+    <a class="btn" href="{{ url_for('courses') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} {{ role }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ 'Edit' if editing else 'Add' }} {{ role }}</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="role" value="{{ role }}">
+    <label>Full name <input name="name" value="{{ user.get('name') or '' }}" required></label>
+    <label>Username <input name="username" value="{{ user.get('username') or '' }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ user.get('email') or '' }}"></label>
+    {% if role == 'student' %}
+    <label>Roll number <input name="roll_no" value="{{ user.get('roll_no') or '' }}" required></label>
+    <label>Semester <input name="semester" type="number" min="1" max="12" value="{{ user.get('semester') or '' }}"></label>
+    {% endif %}
+    <label>Department <input name="department" value="{{ user.get('department') or '' }}"></label>
+    <label>{{ 'New password (leave blank to keep the current one)' if editing else 'Password' }}
+      <input name="password" type="password" minlength="6" {{ '' if editing else 'required' }} autocomplete="new-password"></label>
+    <div class="row"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Add ' ~ role }}</button>
+    <a class="btn" href="{{ url_for(role ~ 's') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

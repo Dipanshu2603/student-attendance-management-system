@@ -1,0 +1,20 @@
+{% macro ring(pct, size=72, low=False) -%}
+<svg class="ring {{ 'low' if low }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 80 80" role="img"
+     aria-label="{{ (pct|string ~ '%') if pct is not none else 'No data yet' }}">
+  <circle cx="40" cy="40" r="34" class="track"/>
+  {% if pct is not none %}<circle cx="40" cy="40" r="34" class="fill" stroke-dasharray="{{ (pct / 100 * 213.63)|round(1) }} 213.63" transform="rotate(-90 40 40)"/>{% endif %}
+  <text x="40" y="46" text-anchor="middle">{{ ((pct|round|int)|string ~ '%') if pct is not none else '–' }}</text>
+</svg>
+{%- endmacro %}
+
+{% macro icon(name) -%}
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'students' %}<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+{%- elif name == 'teachers' %}<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>
+{%- elif name == 'courses' %}<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+{%- elif name == 'today' %}<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+{%- elif name == 'alert' %}<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+{%- elif name == 'trend' %}<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+{%- elif name == 'plus' %}<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+{%- endif %}</svg>
+{%- endmacro %}

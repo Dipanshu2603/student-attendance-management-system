@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body_class %}is-login{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{% set rows = ["PPPPLPPPAPPP", "PPAPPPPLPPPP", "PPPPPPAPPPLP", "LPPPPAPPPPPP", "PPPAPPPPPLPP"] %}
+<div class="login-wrap">
+  <section class="hero" aria-label="About">
+    <div>
+      <p class="kicker">Guru Nanak Dev Engineering College</p>
+      <h1 class="wordmark">GNDEC</h1>
+      <p class="place">Ludhiana, Punjab</p>
+    </div>
+    <div class="register" aria-hidden="true">
+      {% for row in rows %}{% set r = loop.index0 %}{% for ch in row %}<i class="{{ ch }}" style="--i: {{ r * 12 + loop.index0 }}"></i>{% endfor %}{% endfor %}
+    </div>
+    <p class="tagline">Attendance Register. Mark classes, track every student, and catch shortfalls before the exams.</p>
+  </section>
+
+  <section class="signin">
+    <div class="panel">
+      <h2>Log in</h2>
+      <p class="muted">Use the username and password given by your department.</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in msgs %}<p class="flash {{ cat }}" role="alert">{{ msg }}</p>{% endfor %}
+      {% endwith %}
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Username <input id="username" name="username" autocomplete="username" required autofocus></label>
+        <label>Password <input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary wide" type="submit">Log in</button>
+      </form>
+      <div class="demo">
+        <p>Trying the demo? Pick a role to fill in the details.</p>
+        <div class="row">
+          <button class="btn" type="button" data-fill-user="admin" data-fill-pass="admin123">Admin</button>
+          <button class="btn" type="button" data-fill-user="sharma" data-fill-pass="teacher123">Teacher</button>
+          <button class="btn" type="button" data-fill-user="21cs001" data-fill-pass="student123">Student</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

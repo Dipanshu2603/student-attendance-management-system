@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Enroll students{% endblock %}
+{% block content %}
+<h1>Enroll students in {{ course.code }}</h1>
+<p class="muted">{{ course.name }}</p>
+{% if students %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <p><button class="btn" type="button" data-check-all="true">Select all</button>
+     <button class="btn" type="button" data-check-all="false">Clear all</button></p>
+  <table class="grid">
+    <thead><tr><th></th><th>Roll no</th><th>Name</th><th>Semester</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr><td><input type="checkbox" name="student" value="{{ s.id }}" id="s{{ s.id }}" {{ 'checked' if s.enrolled }}></td>
+      <td><label for="s{{ s.id }}">{{ s.roll_no }}</label></td><td>{{ s.name }}</td><td>{{ s.semester or '–' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="row"><button class="btn primary" type="submit">Save enrollment</button>
+  <a class="btn" href="{{ url_for('courses') }}">Cancel</a></div>
+</form>
+{% else %}
+<p class="empty">There are no students yet. <a href="{{ url_for('user_new', role='student') }}">Add a student</a> first.</p>
+{% endif %}
+{% endblock %}

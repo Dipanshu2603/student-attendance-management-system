@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Mark attendance{% endblock %}
+{% block content %}
+<div class="bar-head">
+  <div><h1>{{ course.code }} · {{ course.name }}</h1><p class="muted">Mark attendance</p></div>
+  <a class="btn" href="{{ url_for('report', cid=course.id) }}">View report</a>
+</div>
+
+<form method="get" class="datebar">
+  <a class="btn" href="{{ url_for('mark_attendance', cid=course.id, date=prev_day) }}">Previous day</a>
+  <input type="date" name="date" value="{{ day }}" max="{{ today }}" aria-label="Date">
+  <button class="btn" type="submit">Go</button>
+  {% if next_day %}<a class="btn" href="{{ url_for('mark_attendance', cid=course.id, date=next_day) }}">Next day</a>{% endif %}
+  {% if day != today %}<a class="btn" href="{{ url_for('mark_attendance', cid=course.id) }}">Today</a>{% endif %}
+</form>
+
+{% if students %}
+<p class="muted">{{ 'Attendance for this date is already saved. Saving again will update it.' if saved else 'Nothing saved for this date yet. Everyone starts as present.' }}</p>
+<form method="post" id="mark-form">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ day }}">
+  <table class="grid marking">
+    <thead><tr><th>Roll no</th><th>Name</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      {% set cur = existing.get(s.id, 'P') %}
+      <tr>
+        <td>{{ s.roll_no }}</td>
+        <td><a href="{{ url_for('student_course', cid=course.id, sid=s.id) }}">{{ s.name }}</a></td>
+        <td>
+          <fieldset class="seg" aria-label="Status for {{ s.name }}">
+            {% for code, label in STATUSES.items() %}
+              <input type="radio" name="status_{{ s.id }}" id="st-{{ s.id }}-{{ code }}" value="{{ code }}" {{ 'checked' if cur == code }}>
+              <label class="s-{{ code }}" for="st-{{ s.id }}-{{ code }}">{{ label }}</label>
+            {% endfor %}
+          </fieldset>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="savebar">
+    <span id="tally" aria-live="polite"></span>
+    <button class="btn" type="button" data-mark-all="P">Mark all present</button>
+    <button class="btn primary" type="submit">Save attendance</button>
+  </div>
+</form>
+{% else %}
+<p class="empty">No students are enrolled in this course.
+  {% if g.user.role == 'admin' %}<a href="{{ url_for('course_enroll', cid=course.id) }}">Enroll students</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ role|capitalize }}s{% endblock %}
+{% block content %}
+<div class="bar-head">
+  <h1>{{ role|capitalize }}s</h1>
+  <a class="btn primary" href="{{ url_for('user_new', role=role) }}">Add {{ role }}</a>
+</div>
+<form method="get" class="search">
+  <input name="q" value="{{ term }}" placeholder="Search by name, username{{ ' or roll number' if role == 'student' }}" aria-label="Search">
+  <button class="btn" type="submit">Search</button>
+  {% if term %}<a href="{{ url_for(role ~ 's') }}">Clear</a>{% endif %}
+</form>
+{% if users %}
+<table class="grid">
+  <thead><tr>{% if role == 'student' %}<th>Roll no</th>{% endif %}<th>Name</th><th>Username</th><th>Email</th>
+  {% if role == 'student' %}<th>Semester</th><th>Courses</th>{% else %}<th>Courses taught</th>{% endif %}<th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      {% if role == 'student' %}<td>{{ u.roll_no }}</td>{% endif %}
+      <td>{{ u.name }}</td><td>{{ u.username }}</td><td>{{ u.email or '–' }}</td>
+      {% if role == 'student' %}<td>{{ u.semester or '–' }}</td><td>{{ u.n_courses }}</td>{% else %}<td>{{ u.n_teaching }}</td>{% endif %}
+      <td class="actions">
+        <a class="btn" href="{{ url_for('user_edit', uid=u.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('user_delete', uid=u.id) }}" data-confirm="Delete {{ u.name }}? Their attendance records will be deleted too.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{{ 'No ' ~ role ~ 's match your search.' if term else 'No ' ~ role ~ 's yet.' }}</p>
+{% endif %}
+{% endblock %}

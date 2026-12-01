@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% set role = g.user.role %}
+{% set overall = insights.overall if insights else overall %}
+<section class="banner">
+  <div class="banner-text">
+    <p class="date">{{ today_label }}</p>
+    <h1>Hello, {{ g.user.name.split(' ')[0] if role == 'student' else g.user.name }}</h1>
+    {% if role == 'admin' %}
+      <p class="lead">Here is how attendance looks across the college.</p>
+      <div class="row">
+        <a class="btn gold" href="{{ url_for('user_new', role='student') }}">{{ m.icon('plus') }} Add student</a>
+        <a class="btn ghost" href="{{ url_for('course_new') }}">{{ m.icon('plus') }} Add course</a>
+      </div>
+    {% elif role == 'teacher' %}
+      <p class="lead">Here is how your classes are doing.</p>
+    {% else %}
+      <p class="lead">{% if overall is none %}Nothing has been marked for you yet.
+        {% elif n_low %}{{ n_low }} of your courses {{ 'is' if n_low == 1 else 'are' }} below {{ THRESHOLD }}%.
+        {% else %}You are above {{ THRESHOLD }}% in every course. Keep it up.{% endif %}</p>
+    {% endif %}
+  </div>
+  <div class="banner-ring">
+    {{ m.ring(overall, 112, overall is not none and overall < THRESHOLD) }}
+    <span>Overall attendance</span>
+  </div>
+</section>
+
+{% if role == 'admin' %}
+<div class="tiles">
+  <a class="tile" href="{{ url_for('students') }}"><span class="ico-wrap c1">{{ m.icon('students') }}</span><span><b>{{ stats.students }}</b>students</span></a>
+  <a class="tile" href="{{ url_for('teachers') }}"><span class="ico-wrap c2">{{ m.icon('teachers') }}</span><span><b>{{ stats.teachers }}</b>teachers</span></a>
+  <a class="tile" href="{{ url_for('courses') }}"><span class="ico-wrap c3">{{ m.icon('courses') }}</span><span><b>{{ stats.courses }}</b>courses</span></a>
+  <div class="tile"><span class="ico-wrap c4">{{ m.icon('today') }}</span><span><b>{{ stats.today ~ '%' if stats.today is not none else '–' }}</b>present today</span></div>
+</div>
+{% elif role == 'teacher' %}
+<div class="tiles">
+  <div class="tile"><span class="ico-wrap c3">{{ m.icon('courses') }}</span><span><b>{{ courses|length }}</b>your courses</span></div>
+  <div class="tile"><span class="ico-wrap c4">{{ m.icon('trend') }}</span><span><b>{{ (insights.overall ~ '%') if insights.overall is not none else '–' }}</b>average attendance</span></div>
+  <div class="tile"><span class="ico-wrap c5">{{ m.icon('alert') }}</span><span><b>{{ insights.risk|length }}</b>below {{ THRESHOLD }}%</span></div>
+</div>
+{% endif %}
+
+{% if role in ('admin', 'teacher') %}
+<div class="two-col">
+  <section class="pcard">
+    <h3>Attendance by course</h3>
+    {% for c in insights.by_course %}
+    <div class="hbar">
+      <span class="code">{{ c.code }}</span>
+      <span class="track"><i class="{{ 'low' if c.pct is not none and c.pct < THRESHOLD }}" style="width: {{ c.pct or 0 }}%"></i></span>
+      <b>{{ (c.pct ~ '%') if c.pct is not none else '–' }}</b>
+    </div>
+    {% else %}<p class="muted">No courses yet.</p>{% endfor %}
+  </section>
+  <section class="pcard">
+    <h3>Last {{ insights.trend.points|length if insights.trend else 10 }} class days</h3>
+    {% if insights.trend %}{% set t = insights.trend %}
+    <svg class="trend" viewBox="0 0 {{ t.w }} {{ t.h }}" role="img" aria-label="Daily attendance percentage">
+      <line x1="{{ t.pad }}" x2="{{ t.w - t.pad }}" y1="{{ t.top_y }}" y2="{{ t.top_y }}" class="grid-line"/>
+      <line x1="{{ t.pad }}" x2="{{ t.w - t.pad }}" y1="{{ t.limit_y }}" y2="{{ t.limit_y }}" class="limit"/>
+      <text x="{{ t.pad }}" y="{{ t.limit_y + 15 }}" class="axis limit-label">{{ THRESHOLD }}% limit</text>
+      <polyline points="{{ t.path }}" class="line"/>
+      {% for p in t.points %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" class="dot"><title>{{ p.label }}: {{ p.pct }}%</title></circle>{% endfor %}
+      <text x="{{ t.points[0].x }}" y="{{ t.h - 2 }}" class="axis">{{ t.points[0].label }}</text>
+      <text x="{{ t.points[-1].x }}" y="{{ t.h - 2 }}" text-anchor="end" class="axis">{{ t.points[-1].label }}</text>
+    </svg>
+    {% else %}<p class="muted">Attendance will appear here once classes are marked.</p>{% endif %}
+  </section>
+</div>
+
+<section class="pcard">
+  <h3>Needs attention</h3>
+  {% if insights.risk %}
+  <ul class="risk">
+    {% for r in insights.risk[:6] %}
+    <li>
+      <span class="avatar sm">{{ r.name[0] }}</span>
+      <span class="who-info"><a href="{{ url_for('student_course', cid=r.cid, sid=r.sid) }}">{{ r.name }}</a>
+        <small>{{ r.roll_no }} · {{ r.code }}</small></span>
+      <span class="tag">{{ r.pct }}%</span>
+      <small class="need">Needs {{ r.need }} more classes</small>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if insights.risk|length > 6 %}<p class="muted">and {{ insights.risk|length - 6 }} more. Open a course report to see everyone.</p>{% endif %}
+  {% else %}<p class="good">Nobody is below {{ THRESHOLD }}% right now.</p>{% endif %}
+</section>
+
+<h2>{{ 'All courses' if role == 'admin' else 'Your courses' }}</h2>
+{% if courses %}
+<table class="grid">
+  <thead><tr><th>Code</th><th>Course</th>{% if role == 'admin' %}<th>Teacher</th>{% endif %}<th>Students</th><th>Last marked</th><th></th></tr></thead>
+  <tbody>
+  {% for c in courses %}
+    <tr>
+      <td><strong>{{ c.code }}</strong></td><td>{{ c.name }}</td>
+      {% if role == 'admin' %}<td>{{ c.teacher_name or 'Unassigned' }}</td>{% endif %}
+      <td>{{ c.enrolled }}</td><td>{{ c.last_date or 'Never' }}</td>
+      <td class="actions">
+        <a class="btn primary" href="{{ url_for('mark_attendance', cid=c.id) }}">Mark attendance</a>
+        <a class="btn" href="{{ url_for('report', cid=c.id) }}">Report</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{{ 'No courses yet.' if role == 'admin' else 'No courses are assigned to you yet. Ask an admin to assign one.' }}
+  {% if role == 'admin' %}<a href="{{ url_for('course_new') }}">Create a course</a>{% endif %}</p>
+{% endif %}
+
+{% else %}
+<h2>Your courses</h2>
+{% if summaries %}
+<div class="cards">
+  {% for s in summaries %}
+  <a class="card {{ 'low' if s.low }}" href="{{ url_for('student_course', cid=s.id, sid=g.user.id) }}">
+    <div class="card-top">
+      <div><span class="code">{{ s.code }}</span><strong>{{ s.name }}</strong>
+        <span class="muted">{{ s.teacher_name or 'No teacher assigned' }}</span></div>
+      {{ m.ring(s.pct, 76, s.low) }}
+    </div>
+    <span class="muted">{{ s.attended }} of {{ s.total }} classes attended</span>
+    {% if s.low %}<span class="note">Attend the next {{ s.need }} classes to reach {{ THRESHOLD }}%.</span>
+    {% elif s.total %}<span class="note ok">You can miss {{ s.can_miss }} more and stay above {{ THRESHOLD }}%.</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">You are not enrolled in any course yet.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

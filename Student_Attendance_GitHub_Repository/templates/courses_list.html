@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="bar-head"><h1>Courses</h1><a class="btn primary" href="{{ url_for('course_new') }}">Add course</a></div>
+{% if courses %}
+<table class="grid">
+  <thead><tr><th>Code</th><th>Course</th><th>Teacher</th><th>Students</th><th></th></tr></thead>
+  <tbody>
+  {% for c in courses %}
+    <tr>
+      <td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.teacher_name or 'Unassigned' }}</td><td>{{ c.enrolled }}</td>
+      <td class="actions">
+        <a class="btn" href="{{ url_for('course_enroll', cid=c.id) }}">Enroll students</a>
+        <a class="btn" href="{{ url_for('report', cid=c.id) }}">Report</a>
+        <a class="btn" href="{{ url_for('course_edit', cid=c.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('course_delete', cid=c.id) }}" data-confirm="Delete {{ c.code }}? All its attendance records will be deleted.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No courses yet.</p>{% endif %}
+{% endblock %}
